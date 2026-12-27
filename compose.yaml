@@ -1,0 +1,134 @@
+name: smartenergy-ai
+
+x-runtime: &runtime
+  image: smartenergy-ai-spark:4.0.1
+  build:
+    context: .
+    dockerfile: docker/spark.Dockerfile
+    target: spark-runtime
+  environment:
+    PYSPARK_SUBMIT_ARGS: '--driver-memory 768m pyspark-shell'
+    SPARK_LOCAL_IP: 127.0.0.1
+    OPENBLAS_NUM_THREADS: '1'
+  volumes:
+    - ${SMARTENERGY_PREPARED_DIR:-./data/prepared}:/data/prepared:ro
+    - inbox:/data/inbox
+    - checkpoints:/data/checkpoints
+    - parquet:/data/parquet
+
+services:
+  spark:
+    <<: *runtime
+    command: [python, -m, src.streaming.spark_job, stream]
+    init: true
+    stop_grace_period: 30s
+    healthcheck:
+      test: [CMD, python, -m, src.streaming.spark_job, health]
+      start_period: 45s
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  transformations:
+    <<: *runtime
+    profiles: [medallion]
+    command: [python, -m, src.transformations.medallion]
+    volumes:
+      - ${SMARTENERGY_PREPARED_DIR:-./data/prepared}:/data/prepared:ro
+      - ./data/raw:/data/raw:ro
+      - parquet:/data/parquet:ro
+      - medallion:/data/medallion
+
+  ml:
+    <<: *runtime
+    profiles: [ml]
+    command: [python, -m, src.ml.experiment, --help]
+    volumes:
+      - ./data/raw:/data/raw:ro
+      - medallion:/data/medallion:ro
+      - ml_artifacts:/data/ml
+
+  api:
+    profiles: [api, dashboard]
+    image: smartenergy-ai-api:1.0.0
+    build:
+      context: .
+      dockerfile: docker/spark.Dockerfile
+      target: api-runtime
+    command: [python, -m, uvicorn, app.api.main:app, --host, 0.0.0.0, --port, '8000', --workers, '1', --no-access-log]
+    init: true
+    stop_grace_period: 30s
+    ports:
+      - '127.0.0.1:${SMARTENERGY_API_PORT:-8000}:8000'
+    environment:
+      PYSPARK_SUBMIT_ARGS: '--driver-memory 768m pyspark-shell'
+      SPARK_LOCAL_IP: 127.0.0.1
+      OPENBLAS_NUM_THREADS: '1'
+      SMARTENERGY_GOLD_SNAPSHOT: '${SMARTENERGY_GOLD_SNAPSHOT:-a15eb1702125b490e9394342d4df6962404bf958879ed2643463c1641098947c}'
+      SMARTENERGY_ML_SNAPSHOT: '${SMARTENERGY_ML_SNAPSHOT:-5125a01bbe87cd110627b904fbe1e93c2cf9394948a6a25b959ce93cee4a716c}'
+      SMARTENERGY_SPARK_WAIT_SECONDS: '${SMARTENERGY_SPARK_WAIT_SECONDS:-15}'
+    volumes:
+      - ${SMARTENERGY_PREPARED_DIR:-./data/prepared}:/data/prepared:ro
+      - parquet:/data/parquet:ro
+      - checkpoints:/data/checkpoints:ro
+      - medallion:/data/medallion:ro
+      - ml_artifacts:/data/ml:ro
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2).close()"]
+      start_period: 50s
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  dashboard:
+    profiles: [dashboard]
+    image: smartenergy-ai-dashboard:1.0.0
+    build:
+      context: .
+      dockerfile: docker/dashboard.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    init: true
+    environment:
+      SMARTENERGY_API_URL: '${SMARTENERGY_API_URL:-http://api:8000}'
+      SMARTENERGY_API_TIMEOUT_SECONDS: '${SMARTENERGY_API_TIMEOUT_SECONDS:-8}'
+    ports:
+      - '127.0.0.1:${SMARTENERGY_DASHBOARD_PORT:-8501}:8501'
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  notebook:
+    <<: *runtime
+    profiles: [notebook]
+    image: smartenergy-ai-notebook:1.0.0
+    build:
+      context: .
+      dockerfile: docker/spark.Dockerfile
+      target: notebook-runtime
+    working_dir: /work/notebooks
+    environment:
+      PYTHONPATH: /app
+      SPARK_LOCAL_IP: 127.0.0.1
+      PYSPARK_SUBMIT_ARGS: '--driver-memory 768m pyspark-shell'
+      OPENBLAS_NUM_THREADS: '1'
+    volumes:
+      - ./notebooks:/work/notebooks
+      - ./data/raw:/data/raw:ro
+      - ./docs/resultats-etape-8.jsonl:/evidence/etape8.jsonl:ro
+      - ./docs/resultats-etape-5-experiences.json:/evidence/experiences.json:ro
+      - parquet:/data/parquet:ro
+      - checkpoints:/data/checkpoints:ro
+      - medallion:/data/medallion:ro
+      - ml_artifacts:/data/ml:ro
+    command: [jupyter, nbconvert, --to, notebook, --execute, --inplace, --ExecutePreprocessor.timeout=180, SmartEnergy_AI_Analyse_Decisionnelle.ipynb]
+
+volumes:
+  inbox:
+  checkpoints:
+  parquet:
+  medallion:
+  ml_artifacts:

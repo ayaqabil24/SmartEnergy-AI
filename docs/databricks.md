@@ -1,0 +1,22 @@
+# SmartEnergy AI — Portage Databricks Free Edition
+
+Le [notebook Databricks](../notebooks/SmartEnergy_AI_Databricks.ipynb) est prêt à importer. La compatibilité a été vérifiée dans la documentation produit et le fichier a été contrôlé localement. L'exécution cloud reste à réaliser dans un espace Databricks accessible.
+
+## Compatibilité et adaptations
+
+| Fonctionnalité | Adaptation |
+| --- | --- |
+| Calcul | Free Edition fournit du calcul serverless avec des quotas. Le carnet utilise la session `spark` du notebook, via les API DataFrame et SQL. [Limites Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) · [Limites serverless](https://docs.databricks.com/aws/en/compute/serverless/limitations) |
+| Fichiers | Classeur, fichiers de rejeu et checkpoint sous `/Volumes/<catalogue>/<schema>/<volume>`. Bronze, Silver et la table analytique Gold utilisent des tables Delta gérées, avec un identifiant d'exécution unique. [Fichiers et checkpoints Unity Catalog](https://docs.databricks.com/aws/en/volumes/volume-files) |
+| Streaming | Auto Loader lit les JSON Lines. Le carnet termine chaque requête après lecture des fichiers disponibles avec `AvailableNow`. Le même checkpoint est utilisé sur les cinq périodes et lors d'une sixième requête de contrôle. [Streaming serverless](https://docs.databricks.com/aws/en/compute/serverless/streaming) |
+| MLlib | L'environnement serverless 4 documente la prise en charge de `pyspark.ml`. Le carnet reconstruit A avec `k=3` et `seed=23` dans la session cloud et affiche la silhouette réellement calculée. La correspondance des groupes doit être vérifiée dans le workspace, car les étiquettes et la précision numérique peuvent différer selon le runtime. [Environnement serverless 4](https://docs.databricks.com/aws/en/release-notes/serverless/environment-version/four) |
+
+## Étapes dans Databricks
+
+1. Se connecter à son espace Free Edition. Dans **Catalog**, repérer un catalogue et un schéma dans lesquels le compte peut créer des tables. Créer un **Managed volume**, par exemple `smartenergy`, si aucun volume autorisé n'est disponible. Il faut pouvoir lire et écrire dans le volume, utiliser le catalogue et le schéma, et créer des tables dans ce schéma. [Créer des tables et des volumes](https://docs.databricks.com/aws/en/delta/tutorial)
+2. Choisir **New → Add or upload data → Upload files to a volume**. Déposer `data/raw/indicateurs-sectoriels-energie-et-eau.xlsx` à la racine du volume, en conservant son nom. Pour afficher le comparatif des 108 essais locaux, déposer également `docs/resultats-etape-5-experiences.json` au même endroit. Le carnet prépare lui-même les cinq fichiers à partir du classeur vérifié. [Chargement dans un volume](https://docs.databricks.com/aws/en/volumes/volume-files)
+3. Dans **Workspace**, choisir un dossier, puis **Import**. Sélectionner `notebooks/SmartEnergy_AI_Databricks.ipynb` et confirmer. Ouvrir le carnet Python et sélectionner le calcul **Serverless**. Dans le panneau **Environment**, choisir une base utilisant la version **4** ou ultérieure avec support Spark ML. [Importer un notebook](https://docs.databricks.com/aws/en/notebooks/notebook-export-import) · [Sélection de l’environnement](https://docs.databricks.com/aws/en/release-notes/serverless/environment-version/four)
+4. Exécuter la première cellule de code pour faire apparaître les widgets. Dans **volume**, renseigner le chemin réel, par exemple `/Volumes/workspace/default/smartenergy` si ces trois noms correspondent au compte. Laisser **executer_mllib** sur `oui` pour le test complet. Si la base Spark ML est indisponible, choisir explicitement `non` pour vérifier la partie données et SQL seule.
+5. Lancer **Run all** et relever le SHA-256, les cinq effectifs de 36, les 180 observations uniques, les 143 acceptées et 37 rejetées, les neuf résultats SQL et les 20 situations hydriques. Pour le test ML, relever la silhouette et les effectifs réellement calculés. Exporter le notebook avec **File → Export → IPython notebook → Include outputs** et partager cet export pour compléter la validation cloud. [Exporter les sorties](https://docs.databricks.com/aws/en/notebooks/notebook-export-import)
+
+Le volume contient un sous-dossier `smartenergy_<identifiant>` par exécution. Les tables gérées commencent par le même préfixe. Ces noms permettent de retrouver les artefacts et de conserver les preuves de plusieurs passages. Les scénarios de bascule Docker et les temps de réponse de FastAPI et Streamlit restent propres à l'environnement local.

@@ -1,0 +1,23 @@
+{
+  "configuration": "A",
+  "k": 3,
+  "seed": 23,
+  "rationale": "Sur les 20 observations, A avec k=3 donne une partition identique pour les trois graines et des groupes de 6, 11 et 3 lignes. Les centroïdes de remplissage sont 19,28 %, 49,15 % et 77,90 %, ce qui permet une lecture directe en pourcentage. Le retrait de 2015/16 ramène toutefois l’ARI à 0,415. Les trois groupes sont retenus pour décrire cet échantillon, avec la graine commune aux essais de sensibilité.",
+  "profiles": [
+    {
+      "name": "Remplissage bas",
+      "interpretation": "Six situations entre 12,0 % et 30,3 %, concentrées sur Al Massira et Bine El Ouidane. Le groupe comprend des taux inférieurs à 20 % et une observation à 30,3 %.",
+      "follow_up": "Consulter en priorité les relevés disponibles pour ces deux barrages et suivre la persistance d’un écart historique marqué."
+    },
+    {
+      "name": "Remplissage intermédiaire",
+      "interpretation": "Onze situations entre 39,4 % et 60,8 % réparties entre les quatre barrages. Des remplissages comparables peuvent correspondre à des écarts historiques différents.",
+      "follow_up": "Maintenir un suivi périodique et consulter l’écart propre à chaque barrage en complément du taux absolu."
+    },
+    {
+      "name": "Remplissage haut",
+      "interpretation": "Trois situations entre 74,0 % et 82,5 %, concentrées sur Bine El Ouidane et Idriss 1er en 2017/18 et 2018/19.",
+      "follow_up": "Conserver ces périodes comme repères descriptifs et vérifier leur représentativité sur de nouveaux relevés."
+    }
+  ]
+}

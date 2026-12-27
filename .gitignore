@@ -1,0 +1,13 @@
+data/raw/*.xlsx
+data/prepared/
+__pycache__/
+.ipynb_checkpoints/
+docs/e2e/*/prepared/
+.env
+.venv/
+artifacts/
+*.zip
+*.log
+*.jsonl
+docs/evidence*/
+*.pdf
