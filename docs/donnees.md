@@ -2,6 +2,12 @@
 
 La source est le classeur **Indicateurs sectoriels – Énergie et eau 2010–2020**, publié par le Ministère de l’Économie et des Finances sous licence ODbL. La feuille `Energie & eau` fournit une moyenne de référence et cinq périodes d’observation. Les 36 lignes chiffrées de la feuille sont conservées, y compris la ligne de structure des importations et ses zéros tels qu’enregistrés dans le classeur. [Ressource officielle](https://data.gov.ma/data/dataset/indicateurs-sectoriels-energie-et-eau-2010-2020/resource/354ca9a3-04ad-45e8-97d4-9ff2ddab543b)
 
+## Réutilisation
+
+Les résultats publiés, dont [les expériences K-means](resultats-etape-5-experiences.json), proviennent de cette base sous [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Les transformations sont fournies dans [la préparation](../src/collection/prepare.py), [les traitements Spark](../src/transformations/) et [les expériences](../src/ml/). Les bases dérivées mises à disposition dans le cadre de ce projet relèvent de la même licence. Pour les redistribuer, conserver les mentions de source et de licence et fournir la base dérivée lisible par machine ou les instructions et fichiers permettant de la reconstituer conformément aux sections 4.4 et 4.6. La licence des données ne confère pas de licence sur le code du projet.
+
+## Champs
+
 | Champ | Type JSON | Sens |
 | --- | --- | --- |
 | `indicator_id` | chaîne | Identifiant stable dérivé du numéro de ligne de la feuille |

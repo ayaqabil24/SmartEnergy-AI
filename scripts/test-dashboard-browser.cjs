@@ -18,7 +18,7 @@ const screenshots = process.env.SCREENSHOT_DIR || '/output';
 async function navigation(page, heading) {
   await page.locator('[data-testid="stSidebar"]').getByText(heading, { exact: true }).click();
   await page.getByRole('heading', { name: heading, exact: true }).waitFor();
-  await page.getByText('SmartEnergy AI — EMSI — IA & Data', { exact: true }).waitFor();
+  await page.getByText('Aya Qabil et Loubna Rhoufal — EMSI — IA & Data', { exact: true }).waitFor();
   assert.equal(await page.locator('[data-testid="stException"]').count(), 0);
 }
 

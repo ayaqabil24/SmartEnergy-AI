@@ -79,7 +79,7 @@ def pipeline():
 
 
 def provenance(info):
-    st.markdown(f'**{info["producer"]}** · Licence `{info["license"]}`')
+    st.markdown(f'**{info["producer"]}** · Licence [{info["license"]}](https://opendatacommons.org/licenses/odbl/1-0/)')
     st.markdown(f'Observations de **{info["periods"][0]} à {info["periods"][-1]}**. '
                 f'Référence distincte **{info["historical_reference"]}**. [Fiche officielle data.gov.ma]({info["resource_url"]})')
 
@@ -339,7 +339,7 @@ def about(api):
 - Validation des observations, agrégations SQL et comparaison des configurations K-means.
 - Série historique courte et observations répétées sur quatre barrages. Le regroupement décrit les taux disponibles et n’établit pas de risque officiel ni de tendance actuelle.""")
     st.subheader("Équipe")
-    st.write("**SmartEnergy AI** · EMSI · IA & Data")
+    st.write("**Aya Qabil et Loubna Rhoufal** · EMSI · IA & Data")
 
 
 def main():
@@ -376,7 +376,7 @@ def main():
         hero(page, "Tableau décisionnel SmartEnergy AI")
         st.error(message)
         st.caption("Utilisez « Actualiser les données » pour vérifier à nouveau la disponibilité du backend.")
-    st.markdown('<footer class="footer">SmartEnergy AI — EMSI — IA &amp; Data</footer>', unsafe_allow_html=True)
+    st.markdown('<footer class="footer">Aya Qabil et Loubna Rhoufal — EMSI — IA &amp; Data</footer>', unsafe_allow_html=True)
 
 
 if __name__ == "__main__":

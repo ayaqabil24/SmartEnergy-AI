@@ -1,6 +1,12 @@
 # SmartEnergy AI
 
+**Coautrices — Aya Qabil et Loubna Rhoufal** · EMSI · IA & Data
+
 SmartEnergy AI étudie les indicateurs énergétiques et hydriques du Maroc. Le projet suit l’évolution de la consommation électrique nationale et explore les situations de remplissage de quatre barrages suivis dans la source officielle.
+
+## Source et droits sur les données
+
+Les analyses et les résultats de ce dépôt utilisent les [Indicateurs sectoriels – Énergie et eau 2010–2020](https://data.gov.ma/data/dataset/indicateurs-sectoriels-energie-et-eau-2010-2020) du ministère de l’Économie et des Finances du Maroc, disponibles sous [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Le classeur se télécharge séparément. Voir la [notice de réutilisation](docs/donnees.md) pour les transformations et le partage des bases dérivées.
 
 ## Collecter et préparer le classeur sous PowerShell
 
@@ -160,7 +166,7 @@ Le [portage Databricks](notebooks/SmartEnergy_AI_Databricks.ipynb) et ses [instr
 
 ## Périmètre de la sauvegarde Git
 
-Ce dépôt privé contient le code, les tests et les notebooks sans sorties. Pour la démo avec restauration, remettre le dossier privé `artifacts/` à la racine. Pour recalculer les données, suivre la procédure de collecte ci-dessus. Les journaux, captures et livrables originaux restent séparés.
+Ce dépôt public contient le code, les tests et les notebooks sans sorties. Pour la démo avec restauration, remettre le dossier privé `artifacts/` à la racine. Pour recalculer les données, suivre la procédure de collecte ci-dessus. Les journaux, captures et livrables originaux restent séparés.
 
 ```mermaid
 flowchart LR
